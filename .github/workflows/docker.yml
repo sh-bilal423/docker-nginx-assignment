@@ -1,0 +1,22 @@
+name: Docker Build and Test
+
+on:
+  push:
+    branches: [ "main" ]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Build Docker image
+        run: docker build -t nginx-assignment .
+
+      - name: Run container and test NGINX
+        run: |
+          docker run -d --name test-nginx -p 8080:80 nginx-assignment
+          sleep 2
+          curl -fsS http://localhost:8080 | head -n 20
+          docker rm -f test-nginx
